@@ -1,0 +1,69 @@
+@page "/product/{id:int}"
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@inject ProductService ProductSvc
+@inject CartService CartSvc
+@inject NavigationManager NavigationManager
+
+<h3>Product Details</h3>
+
+@if (product == null)
+{
+    <p><em>Loading product details...</em></p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@product.Name</h5>
+            <p class="card-text">@product.Description</p>
+            <p class="card-text"><strong>Price:</strong> @product.Price.ToString("C")</p>
+            <p class="card-text"><strong>Stock:</strong> @product.Stock</p>
+            <p class="card-text"><strong>Category:</strong> @product.Category?.Name</p>
+
+            @if (product.ProductAttributes != null && product.ProductAttributes.Any())
+            {
+                <h6>Attributes:</h6>
+                <ul>
+                    @foreach (var attribute in product.ProductAttributes)
+                    {
+                        <li>@attribute.AttributeName: @attribute.AttributeValue</li>
+                    }
+                </ul>
+            }
+
+            <div class="d-flex align-items-center">
+                <InputNumber @bind-Value="quantity" min="1" class="form-control w-25 me-2" />
+                <button class="btn btn-primary" @onclick="AddToCart">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Product? product;
+    private int quantity = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await ProductSvc.GetProduct(Id);
+    }
+
+    private async Task AddToCart()
+    {
+        if (product != null)
+        {
+            var cartItem = new CartItem
+            {
+                ProductId = product.Id,
+                Quantity = quantity,
+                UnitPrice = product.Price // Use product's current price
+            };
+            await CartSvc.AddToCart(cartItem);
+            NavigationManager.NavigateTo("/cart");
+        }
+    }
+}

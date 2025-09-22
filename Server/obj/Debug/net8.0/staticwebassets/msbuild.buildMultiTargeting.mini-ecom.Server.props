@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../build/mini-ecom.Server.props" />
+</Project>

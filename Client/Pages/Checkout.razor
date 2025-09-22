@@ -1,0 +1,95 @@
+@page "/checkout"
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject CartService CartSvc
+@inject OrderService OrderSvc
+@inject NavigationManager NavigationManager
+
+<h3>Checkout</h3>
+
+@if (cart == null)
+{
+    <p><em>Loading cart...</em></p>
+}
+else if (cart.CartItems == null || !cart.CartItems.Any())
+{
+    <p>Your cart is empty. <NavLink href="/">Continue Shopping</NavLink></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in cart.CartItems)
+            {
+                <tr>
+                    <td>@item.Product?.Name</td>
+                    <td>@item.UnitPrice.ToString("C")</td>
+                    <td>@item.Quantity</td>
+                    <td>@((item.Quantity * item.UnitPrice).ToString("C"))</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-right"><strong>Cart Total:</strong></td>
+                <td><strong>@CartTotal.ToString("C")</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="form-group">
+        <label>Payment Method</label>
+        <InputSelect @bind-Value="paymentMethod" class="form-control">
+            <option value="COD">Cash on Delivery (COD)</option>
+            <option value="BankTransfer">Bank Transfer</option>
+        </InputSelect>
+    </div>
+
+    <div class="text-right mt-3">
+        <button class="btn btn-success" @onclick="PlaceOrder">Place Order</button>
+    </div>
+}
+
+@code {
+    private mini_ecom.Shared.Cart? cart;
+    private string paymentMethod = "COD"; // Default payment method
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCart();
+    }
+
+    private async Task LoadCart()
+    {
+        cart = await CartSvc.GetCart();
+    }
+
+    private decimal CartTotal => cart?.CartItems?.Sum(item => item.Quantity * item.UnitPrice) ?? 0;
+
+    private async Task PlaceOrder()
+    {
+        var order = new Order
+        {
+            PaymentMethod = paymentMethod,
+            TotalAmount = CartTotal,
+            OrderItems = cart.CartItems.Select(ci => new OrderItem
+            {
+                ProductId = ci.ProductId,
+                Quantity = ci.Quantity,
+                UnitPrice = ci.UnitPrice
+            }).ToList()
+        };
+
+        await OrderSvc.PlaceOrder(order);
+        NavigationManager.NavigateTo("/myorders"); // Redirect to user's orders page
+    }
+}

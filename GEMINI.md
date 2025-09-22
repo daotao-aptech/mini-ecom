@@ -44,6 +44,8 @@ The application will be a Single Page Application (SPA) with three distinct sect
 
 *   **Unit Testing:** Every module, component, and service must be accompanied by a comprehensive suite of unit tests. The goal is to ensure code correctness, facilitate safe refactoring, and prevent regressions.
 *   **Documentation:** Each major section, module, and component should be clearly documented. This includes inline code comments for complex logic and higher-level documentation explaining the architecture and usage of the component.
+    *   **XML Documentation Comments:** All public classes, methods, and properties in the `Shared` and `Server` projects should include XML documentation comments (`/// <summary>`).
+    *   **README Files:** Each major project (`Client`, `Server`, `Shared`, `Tests`) should have a `README.md` file explaining its purpose, how to build/run it, and any specific conventions.
 
 ## Functional Requirements
 
@@ -76,5 +78,5 @@ Based on the `urds.txt` file, the application is an e-commerce system with the f
 - Admins can generate sales reports by day/month and view best-selling products.
 
 ### 5. Payment
-- Supports two payment methods: Cash on Delivery (COD) and Bank Transfer.
+- Supports two payment methods: Cash on Delivery (COD), Bank Transfer.
 - Payment information (date, amount, method, status) is recorded for each order.

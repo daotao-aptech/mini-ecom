@@ -1,0 +1,135 @@
+@page "/admin/orders"
+@layout AdminLayout
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject OrderService OrderSvc
+
+<h3>Manage Orders</h3>
+
+@if (orders == null)
+{
+    <p><em>Loading orders...</em></p>
+}
+else if (!orders.Any())
+{
+    <p>No orders found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>User</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Payment Method</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in orders)
+            {
+                <tr>
+                    <td>@order.Id</td>
+                    <td>@order.User?.Username</td>
+                    <td>@order.OrderDate.ToShortDateString()</td>
+                    <td>@order.TotalAmount.ToString("C")</td>
+                    <td>@order.PaymentMethod</td>
+                    <td>
+                        <InputSelect @bind-Value="order.Status" @onchange="(() => UpdateOrderStatus(order))">
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </InputSelect>
+                    </td>
+                    <td>
+                        <button class="btn btn-info btn-sm" @onclick="(() => ViewOrderDetails(order.Id))">Details</button>
+                        <button class="btn btn-danger btn-sm" @onclick="(() => DeleteOrder(order.Id))">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (showOrderDetailsDialog)
+{
+    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Order Details #@selectedOrder.Id</h5>
+                    <button type="button" class="close" @onclick="CloseOrderDetailsDialog">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>User:</strong> @selectedOrder.User?.Username</p>
+                    <p><strong>Order Date:</strong> @selectedOrder.OrderDate.ToShortDateString()</p>
+                    <p><strong>Total Amount:</strong> @selectedOrder.TotalAmount.ToString("C")</p>
+                    <p><strong>Payment Method:</strong> @selectedOrder.PaymentMethod</p>
+                    <p><strong>Status:</strong> @selectedOrder.Status</p>
+
+                    <h5>Items:</h5>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in selectedOrder.OrderItems)
+                        {
+                            <li class="list-group-item">
+                                @item.Product?.Name - @item.Quantity x @item.UnitPrice.ToString("C") = @((item.Quantity * item.UnitPrice).ToString("C"))
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseOrderDetailsDialog">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@code {
+    private List<Order>? orders;
+    private Order selectedOrder = new Order();
+    private bool showOrderDetailsDialog = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrders();
+    }
+
+    private async Task LoadOrders()
+    {
+        orders = await OrderSvc.GetOrders();
+    }
+
+    private async Task UpdateOrderStatus(Order order)
+    {
+        await OrderSvc.UpdateOrder(order);
+        // No need to reload all orders, just update the specific one
+    }
+
+    private async Task ViewOrderDetails(int orderId)
+    {
+        selectedOrder = await OrderSvc.GetOrder(orderId);
+        showOrderDetailsDialog = true;
+    }
+
+    private void CloseOrderDetailsDialog()
+    {
+        showOrderDetailsDialog = false;
+        selectedOrder = new Order();
+    }
+
+    private async Task DeleteOrder(int id)
+    {
+        await OrderSvc.DeleteOrder(id);
+        await LoadOrders();
+    }
+}

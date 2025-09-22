@@ -1,0 +1,51 @@
+@page "/login"
+@using Blazored.LocalStorage
+@using Microsoft.AspNetCore.Components.Authorization
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+@inject ILocalStorageService LocalStorage
+@inject AuthenticationStateProvider AuthStateProvider
+
+<h3>Login</h3>
+
+@if (message != null)
+{
+    <p>@message</p>
+}
+
+<EditForm Model="@user" OnValidSubmit="HandleLogin">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label>Email</label>
+        <InputText @bind-Value="user.Email" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Password</label>
+        <InputText @bind-Value="user.Password" type="password" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Login</button>
+</EditForm>
+
+@code {
+    UserLogin user = new UserLogin();
+    string? message = null;
+
+    async Task HandleLogin()
+    {
+        var result = await AuthService.Login(user);
+        if (result.Success)
+        {
+            await LocalStorage.SetItemAsync("authToken", result.Data);
+            await AuthStateProvider.GetAuthenticationStateAsync();
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            message = result.Message;
+        }
+    }
+}

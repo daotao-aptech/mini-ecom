@@ -1,0 +1,72 @@
+@page "/"
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@inject ProductService ProductSvc
+
+<PageTitle>Home</PageTitle>
+
+<h1>Products</h1>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input type="text" class="form-control" placeholder="Search products..." @bind-value="searchTerm" />
+    </div>
+    <div class="col-md-2">
+        <input type="number" class="form-control" placeholder="Min Price" @bind-value="minPrice" />
+    </div>
+    <div class="col-md-2">
+        <input type="number" class="form-control" placeholder="Max Price" @bind-value="maxPrice" />
+    </div>
+    <div class="col-md-2">
+        <select class="form-control" @bind-value="sortBy">
+            <option value="">Sort By</option>
+            <option value="name">Name</option>
+            <option value="price">Price</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-control" @bind-value="sortOrder">
+            <option value="">Order</option>
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+        </select>
+    </div>
+    <div class="col-md-12 mt-2">
+        <button class="btn btn-primary" @onclick="LoadProducts">Apply Filters/Sort</button>
+    </div>
+</div>
+
+@if (products == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <ul>
+        @foreach (var product in products)
+        {
+            <li>
+                <NavLink href="@($"/product/{product.Id}")">@product.Name</NavLink> - @product.Price.ToString("C")
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Product>? products;
+    private string? searchTerm;
+    private decimal? minPrice;
+    private decimal? maxPrice;
+    private string? sortBy;
+    private string? sortOrder;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        products = await ProductSvc.GetProducts(searchTerm, minPrice, maxPrice, sortBy, sortOrder);
+    }
+}

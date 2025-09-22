@@ -1,0 +1,6 @@
+@mini_ecom.Server_HostAddress = http://localhost:5090
+
+GET {{mini_ecom.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,7 @@
+/workspaces/mini-ecom/Client/obj/Debug/net8.0/mini-ecom.csproj.AssemblyReference.cache
+/workspaces/mini-ecom/Client/obj/Debug/net8.0/mini-ecom.GeneratedMSBuildEditorConfig.editorconfig
+/workspaces/mini-ecom/Client/obj/Debug/net8.0/mini-ecom.AssemblyInfoInputs.cache
+/workspaces/mini-ecom/Client/obj/Debug/net8.0/mini-ecom.AssemblyInfo.cs
+/workspaces/mini-ecom/Client/obj/Debug/net8.0/mini-ecom.csproj.CoreCompileInputs.cache
+/workspaces/mini-ecom/Client/obj/Debug/net8.0/mini-ecom.MvcApplicationPartsAssemblyInfo.cache
+/workspaces/mini-ecom/Client/obj/Debug/net8.0/mini-ecom.sourcelink.json

@@ -1,0 +1,61 @@
+@page "/register"
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<h3>Register</h3>
+
+@if (message != null)
+{
+    <p>@message</p>
+}
+
+<EditForm Model="@user" OnValidSubmit="HandleRegistration">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-group">
+        <label>Email</label>
+        <InputText @bind-Value="user.Email" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Username</label>
+        <InputText @bind-Value="user.Username" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Password</label>
+        <InputText @bind-Value="user.Password" type="password" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Confirm Password</label>
+        <InputText @bind-Value="user.ConfirmPassword" type="password" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Address</label>
+        <InputText @bind-Value="user.Address" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Phone</label>
+        <InputText @bind-Value="user.Phone" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Register</button>
+</EditForm>
+
+@code {
+    UserRegister user = new UserRegister();
+    string? message = null;
+
+    async Task HandleRegistration()
+    {
+        var result = await AuthService.Register(user);
+        if (result.Success)
+        {
+            NavigationManager.NavigateTo("/login");
+        }
+        else
+        {
+            message = result.Message;
+        }
+    }
+}

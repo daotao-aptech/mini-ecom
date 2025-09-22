@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "H48fz99S+yroGkcp2Z4SooOC4EL4Rnpl4jXYnLbrJG8=",
+  "Source": "mini-ecom.Server",
+  "BasePath": "_content/mini-ecom.Server",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

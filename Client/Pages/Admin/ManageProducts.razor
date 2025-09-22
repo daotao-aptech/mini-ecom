@@ -1,0 +1,152 @@
+@page "/admin/products"
+@layout AdminLayout
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject ProductService ProductSvc
+
+<h3>Manage Products</h3>
+
+@if (products == null)
+{
+    <p><em>Loading products...</em></p>
+}
+else
+{
+    <button class="btn btn-primary mb-3" @onclick="(() => OpenProductDialog(new Product()))">Add New Product</button>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Category</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in products)
+            {
+                <tr>
+                    <td>@product.Name</td>
+                    <td>@product.Description</td>
+                    <td>@product.Price.ToString("C")</td>
+                    <td>@product.Stock</td>
+                    <td>@product.Category?.Name</td>
+                    <td>
+                        <button class="btn btn-info btn-sm" @onclick="(() => OpenProductDialog(product))">Edit</button>
+                        <button class="btn btn-danger btn-sm" @onclick="(() => DeleteProduct(product.Id))">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (showProductDialog)
+{
+    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(editingProduct.Id == 0 ? "Add Product" : "Edit Product")</h5>
+                    <button type="button" class="close" @onclick="CloseProductDialog">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="@editingProduct" OnValidSubmit="SaveProduct">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="form-group">
+                            <label>Name</label>
+                            <InputText @bind-Value="editingProduct.Name" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <InputTextArea @bind-Value="editingProduct.Description" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Price</label>
+                            <InputNumber @bind-Value="editingProduct.Price" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Stock</label>
+                            <InputNumber @bind-Value="editingProduct.Stock" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <InputSelect @bind-Value="editingProduct.CategoryId" class="form-control">
+                                @foreach (var category in categories)
+                                {
+                                    <option value="@category.Id">@category.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" @onclick="CloseProductDialog">Cancel</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@code {
+    private List<Product>? products;
+    private List<Category>? categories;
+    private Product editingProduct = new Product();
+    private bool showProductDialog = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+        await LoadCategories();
+    }
+
+    private async Task LoadProducts()
+    {
+        products = await ProductSvc.GetProducts();
+    }
+
+    private async Task LoadCategories()
+    {
+        categories = await ProductSvc.GetCategories();
+    }
+
+    private void OpenProductDialog(Product product)
+    {
+        editingProduct = product;
+        showProductDialog = true;
+    }
+
+    private void CloseProductDialog()
+    {
+        showProductDialog = false;
+        editingProduct = new Product();
+    }
+
+    private async Task SaveProduct()
+    {
+        if (editingProduct.Id == 0)
+        {
+            await ProductSvc.AddProduct(editingProduct);
+        }
+        else
+        {
+            await ProductSvc.UpdateProduct(editingProduct);
+        }
+        showProductDialog = false;
+        await LoadProducts();
+    }
+
+    private async Task DeleteProduct(int id)
+    {
+        await ProductSvc.DeleteProduct(id);
+        await LoadProducts();
+    }
+}

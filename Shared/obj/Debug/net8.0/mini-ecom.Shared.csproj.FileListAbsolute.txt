@@ -1,0 +1,12 @@
+/workspaces/mini-ecom/Shared/bin/Debug/net8.0/mini-ecom.Shared.deps.json
+/workspaces/mini-ecom/Shared/bin/Debug/net8.0/mini-ecom.Shared.dll
+/workspaces/mini-ecom/Shared/bin/Debug/net8.0/mini-ecom.Shared.pdb
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/mini-ecom.Shared.GeneratedMSBuildEditorConfig.editorconfig
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/mini-ecom.Shared.AssemblyInfoInputs.cache
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/mini-ecom.Shared.AssemblyInfo.cs
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/mini-ecom.Shared.csproj.CoreCompileInputs.cache
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/mini-ecom.Shared.sourcelink.json
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/mini-ecom.Shared.dll
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/refint/mini-ecom.Shared.dll
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/mini-ecom.Shared.pdb
+/workspaces/mini-ecom/Shared/obj/Debug/net8.0/ref/mini-ecom.Shared.dll

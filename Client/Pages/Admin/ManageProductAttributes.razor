@@ -1,0 +1,140 @@
+@page "/admin/productattributes"
+@layout AdminLayout
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject ProductService ProductSvc
+
+<h3>Manage Product Attributes</h3>
+
+@if (productAttributes == null)
+{
+    <p><em>Loading product attributes...</em></p>
+}
+else
+{
+    <button class="btn btn-primary mb-3" @onclick="(() => OpenProductAttributeDialog(new ProductAttribute()))">Add New Product Attribute</button>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Attribute Name</th>
+                <th>Attribute Value</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pa in productAttributes)
+            {
+                <tr>
+                    <td>@pa.Product?.Name</td>
+                    <td>@pa.AttributeName</td>
+                    <td>@pa.AttributeValue</td>
+                    <td>
+                        <button class="btn btn-info btn-sm" @onclick="(() => OpenProductAttributeDialog(pa))">Edit</button>
+                        <button class="btn btn-danger btn-sm" @onclick="(() => DeleteProductAttribute(pa.Id))">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (showProductAttributeDialog)
+{
+    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(editingProductAttribute.Id == 0 ? "Add Product Attribute" : "Edit Product Attribute")</h5>
+                    <button type="button" class="close" @onclick="CloseProductAttributeDialog">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="@editingProductAttribute" OnValidSubmit="SaveProductAttribute">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="form-group">
+                            <label>Product</label>
+                            <InputSelect @bind-Value="editingProductAttribute.ProductId" class="form-control">
+                                @foreach (var product in products)
+                                {
+                                    <option value="@product.Id">@product.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="form-group">
+                            <label>Attribute Name</label>
+                            <InputText @bind-Value="editingProductAttribute.AttributeName" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Attribute Value</label>
+                            <InputText @bind-Value="editingProductAttribute.AttributeValue" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" @onclick="CloseProductAttributeDialog">Cancel</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@code {
+    private List<ProductAttribute>? productAttributes;
+    private List<Product>? products;
+    private ProductAttribute editingProductAttribute = new ProductAttribute();
+    private bool showProductAttributeDialog = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProductAttributes();
+        await LoadProducts();
+    }
+
+    private async Task LoadProductAttributes()
+    {
+        productAttributes = await ProductSvc.GetProductAttributes();
+    }
+
+    private async Task LoadProducts()
+    {
+        products = await ProductSvc.GetProducts();
+    }
+
+    private void OpenProductAttributeDialog(ProductAttribute pa)
+    {
+        editingProductAttribute = pa;
+        showProductAttributeDialog = true;
+    }
+
+    private void CloseProductAttributeDialog()
+    {
+        showProductAttributeDialog = false;
+        editingProductAttribute = new ProductAttribute();
+    }
+
+    private async Task SaveProductAttribute()
+    {
+        if (editingProductAttribute.Id == 0)
+        {
+            await ProductSvc.AddProductAttribute(editingProductAttribute);
+        }
+        else
+        {
+            await ProductSvc.UpdateProductAttribute(editingProductAttribute);
+        }
+        showProductAttributeDialog = false;
+        await LoadProductAttributes();
+    }
+
+    private async Task DeleteProductAttribute(int id)
+    {
+        await ProductSvc.DeleteProductAttribute(id);
+        await LoadProductAttributes();
+    }
+}

@@ -1,0 +1,117 @@
+@page "/admin/reports"
+@layout AdminLayout
+@using mini_ecom.Shared
+@using mini_ecom.Client.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject OrderService OrderSvc
+
+<h3>Admin Reports</h3>
+
+<h4>Daily Revenue</h4>
+<div class="row mb-3">
+    <div class="col-md-4">
+        <label>Start Date:</label>
+        <InputDate @bind-Value="revenueStartDate" class="form-control" @onchange="LoadDailyRevenue" />
+    </div>
+    <div class="col-md-4">
+        <label>End Date:</label>
+        <InputDate @bind-Value="revenueEndDate" class="form-control" @onchange="LoadDailyRevenue" />
+    </div>
+</div>
+
+@if (dailyRevenue == null)
+{
+    <p><em>Loading daily revenue...</em></p>
+}
+else if (!dailyRevenue.Any())
+{
+    <p>No revenue data found for the selected period.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Total Revenue</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in dailyRevenue)
+            {
+                <tr>
+                    <td>@item.Date.ToShortDateString()</td>
+                    <td>@item.TotalRevenue.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td><strong>Total:</strong></td>
+                <td><strong>@dailyRevenue.Sum(dr => dr.TotalRevenue).ToString("C")</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+}
+
+<h4 class="mt-4">Best Selling Products</h4>
+<div class="row mb-3">
+    <div class="col-md-4">
+        <label>Number of Products:</label>
+        <InputNumber @bind-Value="bestSellerCount" class="form-control" @onchange="LoadBestSellingProducts" />
+    </div>
+</div>
+
+@if (bestSellingProducts == null)
+{
+    <p><em>Loading best selling products...</em></p>
+}
+else if (!bestSellingProducts.Any())
+{
+    <p>No best selling products found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Total Quantity Sold</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in bestSellingProducts)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td>@item.TotalQuantitySold</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<DailyRevenue>? dailyRevenue;
+    private DateTime? revenueStartDate = DateTime.Today.AddMonths(-1);
+    private DateTime? revenueEndDate = DateTime.Today;
+
+    private List<BestSellingProduct>? bestSellingProducts;
+    private int bestSellerCount = 5;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDailyRevenue();
+        await LoadBestSellingProducts();
+    }
+
+    private async Task LoadDailyRevenue()
+    {
+        dailyRevenue = await OrderSvc.GetDailyRevenue(revenueStartDate, revenueEndDate);
+    }
+
+    private async Task LoadBestSellingProducts()
+    {
+        bestSellingProducts = await OrderSvc.GetBestSellingProducts(bestSellerCount);
+    }
+}
